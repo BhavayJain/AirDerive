@@ -239,16 +239,14 @@ test('AirDrive API end-to-end workflow', async (t) => {
     const urlData = await json(urlRes);
     assert.ok(urlData.url);
 
-    const content = await fetch(urlData.url);
+    const signed = new URL(urlData.url, BASE);
+    const content = await fetch(signed);
     assert.equal(content.status, 200);
     assert.equal(await content.text(), fileText);
 
-    // Tamper with the signed token: it must be rejected.
-    const tampered = urlData.url.replace(/token=([^&]+)/, (_: string, tok: string) => {
-      const decoded = decodeURIComponent(tok);
-      const last = decoded.at(-1) === 'a' ? 'b' : 'a';
-      return 'token=' + encodeURIComponent(decoded.slice(0, -1) + last);
-    });
+    // Tamper with the signed token in the path: it must be rejected.
+    const tampered = new URL(signed.href);
+    tampered.pathname = tampered.pathname.slice(0, -1) + (tampered.pathname.endsWith('a') ? 'b' : 'a');
     const denied = await fetch(tampered);
     assert.ok([401, 403].includes(denied.status), `tampered URL returned ${denied.status}`);
   });
