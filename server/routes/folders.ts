@@ -195,10 +195,6 @@ foldersRouter.patch(
     const nextName = body.name ?? row.name;
     const nextParent = body.parentId === undefined ? row.parent_id ?? null : body.parentId;
 
-    if (nextParent) {
-      if (nextParent === folderId) throw HttpError as any;
-    }
-
     if (nextParent !== null) {
       if (nextParent === folderId) {
         throw new HttpError(400, 'invalid_move', 'A folder cannot be moved into itself.');

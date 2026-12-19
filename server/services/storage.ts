@@ -158,7 +158,8 @@ class LocalStorageDriver implements StorageDriver {
       },
       opts.ttlSeconds
     );
-    return { url: `${config.appUrl}/api/objects/${token}`, expiresAt, provider: 'app' };
+    // Relative URL: always resolved against the origin that serves the app.
+    return { url: `/api/objects/${token}`, expiresAt, provider: 'app' };
   }
 
   async readHead(key: string, maxBytes: number): Promise<Buffer> {

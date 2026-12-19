@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { config, effectiveChunkBytes, mailMode } from '../config';
 import { addDaysIso, addSecondsIso, getDb, nowIso } from '../db';
-import { HttpError, clientIp, parse, route, userAgent } from '../lib/http';
+import { HttpError, clientIp, parse, requestOrigin, route, userAgent } from '../lib/http';
 import { consumeRateLimit } from '../lib/ratelimit';
 import { hashSecret, randomToken, sha256, verifySecret } from '../lib/security';
 import { SESSION_COOKIE, currentUser, requireAuth, sessionCookieOptions } from '../middleware/auth';
@@ -89,9 +89,9 @@ async function consumeEmailToken(rawToken: string, type: 'verify_email' | 'reset
   return row.user_id;
 }
 
-async function sendVerification(user: { id: string; email: string; name: string }) {
+async function sendVerification(user: { id: string; email: string; name: string }, baseUrl: string) {
   const token = await issueEmailToken(user.id, 'verify_email', 24 * 3600);
-  const url = `${config.appUrl}/verify-email?token=${token}`;
+  const url = `${baseUrl}/verify-email?token=${token}`;
   const mail = await sendMail(user.email, verificationEmail(user.name, url).subject, verificationEmail(user.name, url));
   return { mail, url };
 }
@@ -139,7 +139,7 @@ authRouter.post(
     );
 
     const session = await createSession(id, req, res);
-    const { mail, url } = await sendVerification({ id, email: body.email, name: body.name });
+    const { mail, url } = await sendVerification({ id, email: body.email, name: body.name }, requestOrigin(req));
 
     await writeAudit(db, {
       userId: id,
@@ -309,7 +309,7 @@ authRouter.post(
       return;
     }
 
-    const { mail, url } = await sendVerification(user);
+    const { mail, url } = await sendVerification(user, requestOrigin(req));
     res.json({
       alreadyVerified: false,
       sent: mail.delivered,
@@ -342,7 +342,7 @@ authRouter.post(
     );
     if (user) {
       const token = await issueEmailToken(user.id, 'reset_password', 3600);
-      const url = `${config.appUrl}/reset-password?token=${token}`;
+      const url = `${requestOrigin(req)}/reset-password?token=${token}`;
       const content = passwordResetEmail(user.name, url);
       const mail = await sendMail(user.email, content.subject, content);
       await writeAudit(db, {

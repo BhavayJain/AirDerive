@@ -1,5 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import type { ZodType } from 'zod';
+import { config } from '../config';
 
 export class HttpError extends Error {
   status: number;
@@ -46,6 +47,16 @@ export function parse<T>(schema: ZodType<T>, data: unknown): T {
     throw new HttpError(400, 'validation_error', label, details);
   }
   return result.data;
+}
+
+/** Origin the client reached us on (honours reverse-proxy headers); falls back to APP_URL. */
+export function requestOrigin(req: Request): string {
+  const forwardedHost = req.headers['x-forwarded-host'];
+  const host = (Array.isArray(forwardedHost) ? forwardedHost[0] : forwardedHost) || req.get('host');
+  const forwardedProto = req.headers['x-forwarded-proto'];
+  const proto = (Array.isArray(forwardedProto) ? forwardedProto[0] : forwardedProto)?.split(',')[0]?.trim() || req.protocol;
+  if (!host) return config.appUrl;
+  return `${proto}://${host}`.replace(/\/+$/, '');
 }
 
 export function clientIp(req: Request): string {
