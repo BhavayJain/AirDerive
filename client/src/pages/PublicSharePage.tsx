@@ -74,7 +74,7 @@ function PreviewBody({ share, url }: { share: PublicShare; url: string | null })
     return (
       <div className="flex flex-col items-center justify-center gap-3 px-6 py-16 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-canvas text-muted">
-          <FileIcon kind={share.file.kind} extension={share.file.extension} className="h-7 w-7" />
+          <FileIcon kind={share.file.kind} extension={share.file.extension} size="lg" />
         </span>
         <div>
           <p className="text-[14px] font-medium text-ink">Preview is not available for this file type</p>
@@ -114,7 +114,7 @@ function PreviewBody({ share, url }: { share: PublicShare; url: string | null })
   if (kind === 'audio') {
     return (
       <div className="flex flex-col items-center justify-center gap-4 bg-canvas px-6 py-14">
-        <FileIcon kind={share.file.kind} extension={share.file.extension} className="h-9 w-9" />
+        <FileIcon kind={share.file.kind} extension={share.file.extension} size="lg" />
         <audio src={url} controls className="w-full max-w-md" preload="metadata">
           Your browser cannot play this audio file.
         </audio>
@@ -158,13 +158,11 @@ export function PublicSharePage() {
         const query = access ? `?access=${encodeURIComponent(access)}` : '';
         const share = await api.publicShare(`${token}${query}`);
         if (share.accessToken) setAccessToken(share.accessToken);
-        setState({
-          kind: 'ready',
-          share:
-            share.expiresAt && new Date(share.expiresAt).getTime() < Date.now() && !share.unlocked
-              ? share
-              : share
-        });
+        if (share.expiresAt && new Date(share.expiresAt).getTime() < Date.now()) {
+          setState({ kind: 'error', message: 'This sharing link has expired.', expired: true });
+          return;
+        }
+        setState({ kind: 'ready', share });
       } catch (err) {
         if (err instanceof ApiError && err.code === 'not_found') {
           setState({
@@ -192,7 +190,7 @@ export function PublicSharePage() {
     setUnlocking(true);
     setUnlockError(null);
     try {
-      const share = await api.unlockPublicShare(token, password);
+      const share = await api.unlockShare(token, password);
       setAccessToken(share.accessToken ?? null);
       setPassword('');
       setState({ kind: 'ready', share });
@@ -269,7 +267,7 @@ export function PublicSharePage() {
               <span className="font-medium text-ink">{share?.file.name}</span>.
             </p>
             <div className="mt-5 space-y-3">
-              <Field label="Link password" htmlFor="share-password" error={unlockError ?? undefined}>
+              <Field label="Link password" error={unlockError ?? undefined}>
                 {(id) => (
                   <Input
                     id={id}
@@ -293,7 +291,7 @@ export function PublicSharePage() {
             <div className="flex flex-col gap-4 border-b border-line px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <div className="flex min-w-0 items-center gap-3.5">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-canvas">
-                  <FileIcon kind={share.file.kind} extension={share.file.extension} className="h-6 w-6" />
+                  <FileIcon kind={share.file.kind} extension={share.file.extension} />
                 </span>
                 <div className="min-w-0">
                   <h1 className="truncate text-[15px] font-semibold tracking-tight text-ink" title={share.file.name}>

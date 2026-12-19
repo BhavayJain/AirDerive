@@ -12,8 +12,7 @@ import {
   MonitorSmartphone,
   RefreshCw,
   ShieldCheck,
-  Trash2,
-  UserRound
+  Trash2
 } from 'lucide-react';
 import { PageHeader, SettingsTabs, errorToToast } from '../components/AppShell';
 import { Badge, Button, Card, ConfirmDialog, EmptyState, Field, Input, Skeleton, Spinner } from '../components/ui';
@@ -95,7 +94,7 @@ function deviceLabel(userAgent: string | null): string {
 // ── Account tab ──────────────────────────────────────────────────────────────
 
 function AccountTab() {
-  const { user, setUser, refresh, config, logout } = useAuth();
+  const { user, refresh, config, logout } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
   const [name, setName] = useState(user?.name ?? '');
@@ -118,7 +117,7 @@ function AccountTab() {
     if (!dirty || savingProfile) return;
     setSavingProfile(true);
     try {
-      const res = await api.updateProfile({ name: name.trim() });
+      await api.updateProfile({ name: name.trim() });
       await refresh();
       toast.success('Profile updated', 'Your display name has been saved.');
     } catch (err) {
@@ -179,7 +178,7 @@ function AccountTab() {
           </div>
         </div>
         <form onSubmit={saveProfile} className="mt-5 max-w-md space-y-4">
-          <Field label="Display name" htmlFor="settings-name">
+          <Field label="Display name">
             {(id) => (
               <Input
                 id={id}
@@ -293,7 +292,7 @@ function AccountTab() {
               Type your password and email address to confirm. This step prevents accidental deletion.
             </p>
             <div className="mt-4 space-y-3">
-              <Field label="Password" htmlFor="delete-password">
+              <Field label="Password">
                 {(id) => (
                   <Input
                     id={id}
@@ -304,7 +303,7 @@ function AccountTab() {
                   />
                 )}
               </Field>
-              <Field label="Email address" htmlFor="delete-email">
+              <Field label="Email address">
                 {(id) => (
                   <Input
                     id={id}
@@ -445,7 +444,7 @@ function SecurityTab() {
           </div>
         </div>
         <form onSubmit={changePassword} className="mt-5 max-w-md space-y-4">
-          <Field label="Current password" htmlFor="current-password">
+          <Field label="Current password">
             {(id) => (
               <Input
                 id={id}
@@ -457,7 +456,7 @@ function SecurityTab() {
               />
             )}
           </Field>
-          <Field label="New password" htmlFor="new-password" hint="Minimum 10 characters.">
+          <Field label="New password" hint="Minimum 10 characters.">
             {(id) => (
               <Input
                 id={id}
@@ -470,7 +469,7 @@ function SecurityTab() {
               />
             )}
           </Field>
-          <Field label="Confirm new password" htmlFor="confirm-password">
+          <Field label="Confirm new password">
             {(id) => (
               <Input
                 id={id}

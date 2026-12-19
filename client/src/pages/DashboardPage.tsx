@@ -14,7 +14,7 @@ import {
   Trash2
 } from 'lucide-react';
 import { PageHeader } from '../components/AppShell';
-import { Button, Card, EmptyState, IconButton, Skeleton, StatSkeletonless } from '../components/ui';
+import { Button, Card, EmptyState, IconButton, Skeleton } from '../components/ui';
 import { StorageDonut, kindColor } from '../components/StorageDonut';
 import { FileIcon } from '../components/FileIcon';
 import { useFileActions, type FileActions } from '../components/FileDialogs';

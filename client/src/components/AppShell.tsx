@@ -285,7 +285,7 @@ export function AppShell() {
           <Menu className="h-5 w-5" aria-hidden />
         </button>
         <Link to="/app" aria-label="AirDrive dashboard">
-          <Logo compact />
+          <Logo small />
         </Link>
         <span className="w-9" />
       </header>
