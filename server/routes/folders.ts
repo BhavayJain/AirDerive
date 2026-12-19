@@ -125,10 +125,11 @@ foldersRouter.get(
       let guard = 0;
       while (cursor && guard < 100) {
         guard += 1;
-        const row = await db.get<{ id: string; name: string; parent_id: string | null }>(
-          'SELECT id, name, parent_id FROM folders WHERE id = ? AND user_id = ?',
-          [cursor, user.id]
-        );
+        const row: { id: string; name: string; parent_id: string | null } | undefined = await db.get<{
+          id: string;
+          name: string;
+          parent_id: string | null;
+        }>('SELECT id, name, parent_id FROM folders WHERE id = ? AND user_id = ?', [cursor, user.id]);
         if (!row) break;
         chain.unshift({ id: row.id, name: row.name });
         cursor = row.parent_id ?? null;

@@ -8,9 +8,9 @@ import { consumeRateLimit } from '../lib/ratelimit';
 import { assertAllowedFile, extensionOf, mimeForName, sanitizeFileName } from '../lib/security';
 import { currentUser } from '../middleware/auth';
 import { writeAudit } from '../services/audit';
-import { assertFolderOwned, mapFile, newStorageKey, usedBytes, type FileRow } from '../services/files';
+import { assertFolderOwned, mapFile, usedBytes, type FileRow } from '../services/files';
 import { assertCleanScan, scanStoredObject } from '../services/scan';
-import { storage } from '../services/storage';
+import { newStorageKey, storage } from '../services/storage';
 
 export const uploadsRouter = Router();
 

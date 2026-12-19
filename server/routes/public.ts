@@ -9,7 +9,8 @@ import {
   previewKindForExtension,
   signToken,
   verifySecret,
-  verifyToken
+  verifyToken,
+  type SignedPayload
 } from '../lib/security';
 import { writeAudit } from '../services/audit';
 import { storage } from '../services/storage';
@@ -61,7 +62,7 @@ function hasAccess(link: PublicShareRow, req: Request): boolean {
   if (!link.password_hash) return true;
   const token = typeof req.query.access === 'string' ? req.query.access : '';
   if (!token) return false;
-  const payload = verifyToken<{ typ?: string; sid?: string; fid?: string }>(token);
+  const payload = verifyToken<SignedPayload & { typ?: string; sid?: string; fid?: string }>(token);
   return Boolean(payload && payload.typ === 'share_access' && payload.sid === link.link_id && payload.fid === link.file_id);
 }
 

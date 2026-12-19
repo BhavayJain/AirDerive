@@ -1,12 +1,12 @@
 import { Router, type Request } from 'express';
 import { getDb } from '../db';
 import { HttpError, notFound, route } from '../lib/http';
-import { verifyToken } from '../lib/security';
+import { verifyToken, type SignedPayload } from '../lib/security';
 import { contentDisposition, storage, type ByteRange } from '../services/storage';
 
 export const objectsRouter = Router();
 
-interface ObjectPayload {
+interface ObjectPayload extends SignedPayload {
   typ?: string;
   k?: string;
   n?: string;

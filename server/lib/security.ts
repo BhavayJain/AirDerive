@@ -3,8 +3,9 @@ import { Algorithm, hash as argonHash, verify as argonVerify } from '@node-rs/ar
 import { config } from '../config';
 import { HttpError } from './http';
 
+// Argon2id variant (value 2 in @node-rs/argon2; literal avoids const-enum access under isolatedModules)
 const ARGON_OPTIONS = {
-  algorithm: Algorithm.Argon2id,
+  algorithm: 2 as Algorithm,
   memoryCost: 19_456,
   timeCost: 2,
   parallelism: 1
