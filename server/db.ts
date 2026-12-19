@@ -1,8 +1,10 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import pg from 'pg';
 import { config } from './config';
+
+const require = createRequire(import.meta.url);
 
 export type Dialect = 'sqlite' | 'postgres';
 
@@ -33,11 +35,44 @@ function plainRow<T>(row: unknown): T {
   return row && typeof row === 'object' ? ({ ...(row as object) } as T) : (row as T);
 }
 
+/**
+ * Minimal synchronous SQLite surface shared by Node's built-in `node:sqlite`
+ * (Node >= 22.5) and the optional `better-sqlite3` package used on older runtimes.
+ */
+interface SqliteStatement {
+  all(...params: any[]): any[];
+  get(...params: any[]): any;
+  run(...params: any[]): { changes?: number | bigint };
+}
+
+interface SqliteHandle {
+  exec(sql: string): unknown;
+  prepare(sql: string): SqliteStatement;
+  close(): void;
+}
+
+function openSqlite(filename: string): { handle: SqliteHandle; driver: string } {
+  try {
+    const builtin = require('node:sqlite') as { DatabaseSync: new (file: string) => SqliteHandle };
+    return { handle: new builtin.DatabaseSync(filename), driver: 'node:sqlite' };
+  } catch (builtinError) {
+    try {
+      const mod = require('better-sqlite3') as any;
+      const Better = (mod.default ?? mod) as new (file: string) => SqliteHandle;
+      return { handle: new Better(filename), driver: 'better-sqlite3' };
+    } catch {
+      throw new Error(
+        'No SQLite driver available. Run on Node >= 22.5 (built-in node:sqlite) or install better-sqlite3.'
+      );
+    }
+  }
+}
+
 export function createSqliteDatabase(filename: string): Database {
   if (filename !== ':memory:') {
     fs.mkdirSync(path.dirname(filename), { recursive: true });
   }
-  const native = new DatabaseSync(filename);
+  const { handle: native } = openSqlite(filename);
   native.exec('PRAGMA journal_mode = WAL');
   native.exec('PRAGMA foreign_keys = ON');
   native.exec('PRAGMA busy_timeout = 5000');
