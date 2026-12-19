@@ -122,14 +122,14 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
               {formatBytes(storage.usedBytes)} / {formatBytes(storage.quotaBytes)}
             </span>
           </div>
-          <ProgressBar value={storage.percent} className="mt-2" />
+          <ProgressBar value={storage.percentUsed} className="mt-2" />
           <Link
             to="/app/storage"
             onClick={onNavigate}
             className="mt-2 inline-flex items-center gap-1 text-[11.5px] font-medium text-accent hover:text-accent-hover"
           >
             <Database className="h-3 w-3" aria-hidden />
-            {storage.percent >= 90 ? 'Storage almost full' : 'View breakdown'}
+            {storage.percentUsed >= 90 ? 'Storage almost full' : 'View breakdown'}
           </Link>
         </div>
       ) : null}
