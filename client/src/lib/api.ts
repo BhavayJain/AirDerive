@@ -1,6 +1,7 @@
 import type {
   AuditRecord,
   AuthResponse,
+  Breadcrumb,
   DashboardResponse,
   FileDTO,
   FileListResponse,
@@ -142,6 +143,10 @@ export const api = {
 
   // ── Folders ─────────────────────────────────────────────────────────────
   folderTree: () => request<{ folders: FolderTreeItem[] }>('/folders', { query: { scope: 'tree' } }),
+  listFolders: (parentId: string | null) =>
+    request<{ folders: FolderDTO[]; breadcrumbs: Breadcrumb[] }>('/folders', {
+      query: { parentId: parentId ?? 'root' }
+    }),
   createFolder: (body: { name: string; parentId: string | null }) =>
     request<{ folder: FolderDTO }>('/folders', { method: 'POST', body }),
   updateFolder: (id: string, body: { name?: string; parentId?: string | null }) =>
