@@ -132,7 +132,7 @@ export type FileKind =
 
 export type PreviewKind = 'image' | 'video' | 'audio' | 'pdf' | 'text' | 'none';
 
-const EXTENSIONS_BY_KIND: Record<FileKind, string[]> = {
+export const EXTENSIONS_BY_KIND: Record<FileKind, string[]> = {
   image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'avif', 'heic'],
   video: ['mp4', 'mov', 'webm', 'm4v'],
   audio: ['mp3', 'wav', 'm4a', 'ogg'],
